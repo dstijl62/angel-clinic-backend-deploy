@@ -2,12 +2,30 @@ const { Sequelize } = require("sequelize");
 
 // Option2: Passing parameters separately (other dialects)
 // const sequelize = new Sequelize('database', 'username', 'password'
-const sequelize = new Sequelize("bookingcare", "root", null, {
-  host: "localhost",
-  dialect: "mysql",
-  timezone: "+07:00", // Đảm bảo dòng này có mặt
-  logging: false,
-});
+const sequelize = new Sequelize(
+  process.env.DB_DATABASE_NAME,
+  process.env.DB_USER,
+  process.env.DB_PASSWORD,
+  {
+    host: process.env.DB_HOST,
+    dialect: "postgres",
+
+    logging: false,
+    dialectOptions:
+      process.env.DB_SSL === "true"
+        ? {
+            ssl: {
+              require: true,
+              rejectUnauthorized: false,
+            },
+          }
+        : {},
+    query: {
+      raw: true,
+    },
+    timezone: "+07:00", // Đảm bảo dòng này có mặt
+  },
+);
 
 let connectDB = async (req, res) => {
   try {
